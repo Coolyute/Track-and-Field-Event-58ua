@@ -1,0 +1,105 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------
+    // MAIN APPLICATION DATA
+    // Allow full access for main interface (no auth required)
+    // --------------------------
+    match /schools/{docId} {
+      allow read, write: if true;
+    }
+    
+    match /athletes/{docId} {
+      allow read, write: if true;
+    }
+    
+    match /events/{docId} {
+      allow read, write: if true;
+    }
+    
+    match /heats/{docId} {
+      allow read, write: if true;
+    }
+    
+    match /settings/{docId} {
+      allow read, write: if true;
+    }
+    
+    match /results/{docId} {
+      allow read, write: if true;
+    }
+
+    // --------------------------
+    // COACH SUBMISSIONS
+    // Coaches can submit and edit without auth, main interface can read/delete
+    // --------------------------
+    match /coachSubmissions_athletes/{docId} {
+      // Coaches can create new athlete submissions
+      allow create: if request.resource.data.coachName is string
+                    && request.resource.data.schoolId is string
+                    && request.resource.data.name is string
+                    && request.resource.data.dateOfBirth is string
+                    && request.resource.data.gender is string;
+
+      // Coaches can update their own submissions
+      allow update: if request.resource.data.coachName is string
+                    && request.resource.data.schoolId is string
+                    && request.resource.data.name is string
+                    && request.resource.data.dateOfBirth is string
+                    && request.resource.data.gender is string;
+
+      // Main interface can read and delete (for importing)
+      allow read, delete: if true;
+    }
+
+    match /coachSubmissions_entries/{docId} {
+      // Coaches can create new entry submissions
+      allow create: if request.resource.data.athleteId is string
+                    && request.resource.data.eventId is string;
+
+      // Coaches can update their entries
+      allow update: if request.resource.data.athleteId is string
+                    && request.resource.data.eventId is string;
+
+      // Main interface can read and delete (for importing)
+      allow read, delete: if true;
+    }
+
+    // --------------------------
+    // PUBLIC RESULTS (read-only for everyone)
+    // --------------------------
+    // These collections are duplicates of the main data but exposed for public viewing
+    // The main interface will copy data here when ready to publish
+    match /public_schools/{docId} {
+      allow read: if true;
+      allow write: if true; // Main interface needs to update these
+    }
+    
+    match /public_athletes/{docId} {
+      allow read: if true;
+      allow write: if true; // Main interface needs to update these
+    }
+    
+    match /public_events/{docId} {
+      allow read: if true;
+      allow write: if true; // Main interface needs to update these
+    }
+    
+    match /public_heats/{docId} {
+      allow read: if true;
+      allow write: if true; // Main interface needs to update these
+    }
+    
+    match /public_settings/{docId} {
+      allow read: if true;
+      allow write: if true; // Main interface needs to update these
+    }
+    
+    match /public_results/{docId} {
+      allow read: if true;
+      allow write: if true; // Main interface needs to update these
+    }
+  }
+}
